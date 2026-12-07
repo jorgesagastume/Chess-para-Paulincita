@@ -815,7 +815,7 @@ export const ProblemsJourneyView: React.FC<ProblemsJourneyViewProps> = ({
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             onMouseEnter={pauseBubbleAutoHide}
             onMouseLeave={() => scheduleBubbleAutoHide(5000)}
-            className="pointer-events-auto fixed bottom-4 right-4 z-50 w-[calc(100%-2rem)] max-w-[400px]"
+            className="pointer-events-auto fixed bottom-20 right-4 z-50 w-[calc(100%-2rem)] max-w-[400px]"
           >
             <div className="bg-white/95 backdrop-blur-md border border-[#C2185B]/40 shadow-xl rounded-2xl px-4 py-3 flex items-start gap-3">
               <CoachJorgitoAvatar size={34} mood="celebrating" />
