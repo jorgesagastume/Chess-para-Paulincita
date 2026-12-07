@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import { motion } from 'motion/react';
 import type { PieceColor, PieceType, TutorialArrow } from '../types/chess';
@@ -74,7 +74,7 @@ export const BoardThemeSelector: React.FC<{
 }> = ({ value, onChange }) => {
   const activeMeta = BOARD_THEME_MAP[value] || BOARD_THEME_LIST[0];
   return (
-    <div className="inline-flex items-center gap-1.5 bg-[#FAF1F4] px-2 py-1 rounded-lg border border-rose-200/70">
+    <div className="inline-flex items-center gap-1.5 bg-[#FCF7F9] px-2.5 py-1 rounded-lg border border-[#EDD6E0]">
       <div className="flex items-center gap-1" role="group" aria-label="Color del tablero">
         {BOARD_THEME_LIST.map((theme) => {
           const isSelected = theme.id === value;
@@ -88,8 +88,8 @@ export const BoardThemeSelector: React.FC<{
               aria-pressed={isSelected}
               className={`w-5 h-5 rounded-md overflow-hidden border transition-transform shrink-0 ${
                 isSelected
-                  ? 'ring-2 ring-[#BE185D] ring-offset-1 border-[#261820] scale-105'
-                  : 'border-rose-300/80 hover:scale-105'
+                  ? 'ring-2 ring-[#C2185B] ring-offset-1 border-[#261820] scale-105'
+                  : 'border-[#DFC2D0] hover:scale-105'
               }`}
               style={{
                 background: `linear-gradient(135deg, ${theme.lightBg} 50%, ${theme.darkBg} 50%)`,
@@ -127,6 +127,8 @@ interface ChessBoardProps {
   boardTheme?: BoardTheme;
   shakeTrigger?: number;
   demoOverlay?: BoardDemoOverlay | null;
+  /** In lessons/training, show continuous intuitive movement arrows (e.g. Knight L-arrows) when selecting a piece instead of dots */
+  showMoveArrowsOnSelect?: boolean;
 }
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
@@ -146,6 +148,66 @@ function squareToGridPercent(sq: string, orientation: PieceColor): { left: strin
   const col = orientation === 'w' ? fileIdx : 7 - fileIdx;
   const row = orientation === 'w' ? rankIdx : 7 - rankIdx;
   return { left: `${col * 12.5}%`, top: `${row * 12.5}%` };
+}
+
+function getKnightElbowSquare(from: string, to: string): string | null {
+  const df = FILES.indexOf(to[0]) - FILES.indexOf(from[0]);
+  const dr = RANKS.indexOf(to[1]) - RANKS.indexOf(from[1]);
+  if (Math.abs(df) === 1 && Math.abs(dr) === 2) {
+    return `${from[0]}${to[1]}`;
+  }
+  if (Math.abs(df) === 2 && Math.abs(dr) === 1) {
+    return `${to[0]}${from[1]}`;
+  }
+  return null;
+}
+
+function normalizeVec(dx: number, dy: number): { ux: number; uy: number; len: number } {
+  const len = Math.hypot(dx, dy) || 1;
+  return { ux: dx / len, uy: dy / len, len };
+}
+
+function buildArrowSvgPath(
+  from: string,
+  to: string,
+  orientation: PieceColor,
+  isCastleRook = false
+): string {
+  const start = squareToCoords(from, orientation);
+  const end = squareToCoords(to, orientation);
+
+  if (isCastleRook) {
+    const midX = (start.x + end.x) / 2;
+    const controlY = start.y > 400 ? start.y - 84 : start.y + 84;
+    const { ux, uy } = normalizeVec(end.x - midX, end.y - controlY);
+    const ex = end.x - ux * 20;
+    const ey = end.y - uy * 20;
+    return `M ${start.x} ${start.y} Q ${midX} ${controlY} ${ex} ${ey}`;
+  }
+
+  const elbowSq = getKnightElbowSquare(from, to);
+  if (elbowSq) {
+    const elbow = squareToCoords(elbowSq, orientation);
+    const v1 = normalizeVec(elbow.x - start.x, elbow.y - start.y);
+    const v2 = normalizeVec(end.x - elbow.x, end.y - elbow.y);
+    const r = 28;
+    const sx = start.x + v1.ux * 16;
+    const sy = start.y + v1.uy * 16;
+    const bx = elbow.x - v1.ux * r;
+    const by = elbow.y - v1.uy * r;
+    const ax = elbow.x + v2.ux * r;
+    const ay = elbow.y + v2.uy * r;
+    const ex = end.x - v2.ux * 22;
+    const ey = end.y - v2.uy * 22;
+    return `M ${sx} ${sy} L ${bx} ${by} Q ${elbow.x} ${elbow.y} ${ax} ${ay} L ${ex} ${ey}`;
+  }
+
+  const v = normalizeVec(end.x - start.x, end.y - start.y);
+  const sx = start.x + v.ux * 16;
+  const sy = start.y + v.uy * 16;
+  const ex = end.x - v.ux * 22;
+  const ey = end.y - v.uy * 22;
+  return `M ${sx} ${sy} L ${ex} ${ey}`;
 }
 
 interface MoveAnimState {
@@ -172,7 +234,9 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
   arrows = [],
   boardTheme = 'wood',
   demoOverlay = null,
+  showMoveArrowsOnSelect = false,
 }) => {
+  const boardUid = useId().replace(/:/g, '');
   const [selectedSquare, setSelectedSquare] = useState<string | null>(null);
   const [draggedSquare, setDraggedSquare] = useState<string | null>(null);
   const [pendingPromotion, setPendingPromotion] = useState<{
@@ -425,21 +489,170 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
     setDraggedSquare(null);
   };
 
-  const combinedArrows: TutorialArrow[] = useMemo(() => {
-    const list = [...arrows];
+  interface RichArrow extends TutorialArrow {
+    opacity?: number;
+    strokeWidth?: number;
+    isCastleRook?: boolean;
+    animatedDemo?: boolean;
+  }
+
+  const selectionArrows: RichArrow[] = useMemo(() => {
+    if (!showMoveArrowsOnSelect || !selectedSquare || demoOverlay || legalMovesForSelected.length === 0) {
+      return [];
+    }
+    const piece = chess.get(selectedSquare as Square);
+    if (!piece) return [];
+
+    if (piece.type === 'n') {
+      return legalMovesForSelected.map((m) => ({
+        from: selectedSquare,
+        to: m.to,
+        color: m.captured ? '#B45309' : '#BE185D',
+        opacity: 0.62,
+        strokeWidth: 11,
+      }));
+    }
+
+    if (piece.type === 'p') {
+      const forwardMoves = legalMovesForSelected.filter((m) => m.to[0] === selectedSquare[0]);
+      const captureMoves = legalMovesForSelected.filter((m) => m.to[0] !== selectedSquare[0]);
+      const result: RichArrow[] = [];
+      if (forwardMoves.length > 0) {
+        const furthest = forwardMoves.reduce((best, cur) => {
+          const dBest = Math.abs(RANKS.indexOf(best.to[1]) - RANKS.indexOf(selectedSquare[1]));
+          const dCur = Math.abs(RANKS.indexOf(cur.to[1]) - RANKS.indexOf(selectedSquare[1]));
+          return dCur > dBest ? cur : best;
+        });
+        result.push({
+          from: selectedSquare,
+          to: furthest.to,
+          color: '#BE185D',
+          opacity: 0.65,
+          strokeWidth: 11,
+        });
+      }
+      for (const cm of captureMoves) {
+        result.push({
+          from: selectedSquare,
+          to: cm.to,
+          color: '#B45309',
+          opacity: 0.72,
+          strokeWidth: 11,
+        });
+      }
+      return result;
+    }
+
+    if (piece.type === 'k') {
+      const result: RichArrow[] = [];
+      for (const m of legalMovesForSelected) {
+        result.push({
+          from: selectedSquare,
+          to: m.to,
+          color: m.captured ? '#B45309' : '#BE185D',
+          opacity: 0.62,
+          strokeWidth: 10,
+        });
+        if (m.san === 'O-O' || m.san === 'O-O-O') {
+          const rank = selectedSquare[1];
+          result.push({
+            from: m.san === 'O-O' ? `h${rank}` : `a${rank}`,
+            to: m.san === 'O-O' ? `f${rank}` : `d${rank}`,
+            color: '#0284C7',
+            opacity: 0.62,
+            strokeWidth: 9,
+            isCastleRook: true,
+          });
+        }
+      }
+      return result;
+    }
+
+    // Sliding pieces (Rook, Bishop, Queen): one continuous ray arrow per direction to furthest reachable square
+    const rayMap = new Map<string, (typeof legalMovesForSelected)[number]>();
+    const sf = FILES.indexOf(selectedSquare[0]);
+    const sr = RANKS.indexOf(selectedSquare[1]);
+
+    for (const m of legalMovesForSelected) {
+      const tf = FILES.indexOf(m.to[0]);
+      const tr = RANKS.indexOf(m.to[1]);
+      const df = tf - sf;
+      const dr = tr - sr;
+      const key = `${Math.sign(df)},${Math.sign(dr)}`;
+      const dist = Math.max(Math.abs(df), Math.abs(dr));
+      const existing = rayMap.get(key);
+      if (!existing) {
+        rayMap.set(key, m);
+      } else {
+        const ef = FILES.indexOf(existing.to[0]) - sf;
+        const er = RANKS.indexOf(existing.to[1]) - sr;
+        const eDist = Math.max(Math.abs(ef), Math.abs(er));
+        if (dist > eDist) {
+          rayMap.set(key, m);
+        }
+      }
+    }
+
+    return Array.from(rayMap.values()).map((m) => ({
+      from: selectedSquare,
+      to: m.to,
+      color: m.captured ? '#B45309' : '#BE185D',
+      opacity: 0.58,
+      strokeWidth: 11,
+    }));
+  }, [showMoveArrowsOnSelect, selectedSquare, demoOverlay, legalMovesForSelected, chess]);
+
+  const combinedArrows: RichArrow[] = useMemo(() => {
+    const list: RichArrow[] = [
+      ...selectionArrows,
+      ...arrows.map((a) => ({ ...a, opacity: 0.72, strokeWidth: 13 })),
+    ];
     if (demoOverlay) {
-      list.push({ from: demoOverlay.from, to: demoOverlay.to, color: '#D97706' });
+      list.push({
+        from: demoOverlay.from,
+        to: demoOverlay.to,
+        color: '#D97706',
+        opacity: 0.85,
+        strokeWidth: 14,
+        animatedDemo: true,
+      });
+      // Add Rook jump arrow when demonstrating castling
+      if (demoOverlay.pieceType === 'k') {
+        const df = FILES.indexOf(demoOverlay.to[0]) - FILES.indexOf(demoOverlay.from[0]);
+        const rank = demoOverlay.from[1];
+        if (df === 2) {
+          list.push({
+            from: `h${rank}`,
+            to: `f${rank}`,
+            color: '#B45309',
+            opacity: 0.75,
+            strokeWidth: 11,
+            isCastleRook: true,
+            animatedDemo: true,
+          });
+        } else if (df === -2) {
+          list.push({
+            from: `a${rank}`,
+            to: `d${rank}`,
+            color: '#B45309',
+            opacity: 0.75,
+            strokeWidth: 11,
+            isCastleRook: true,
+            animatedDemo: true,
+          });
+        }
+      }
     }
     if (hintMove) {
-      list.push({ from: hintMove.from, to: hintMove.to, color: '#0284C7' });
+      list.push({ from: hintMove.from, to: hintMove.to, color: '#0284C7', opacity: 0.78, strokeWidth: 13 });
     }
     return list;
-  }, [arrows, demoOverlay, hintMove]);
+  }, [selectionArrows, arrows, demoOverlay, hintMove]);
 
   return (
     <div className="relative w-full max-w-[540px] mx-auto select-none">
       <div
-        className="relative aspect-square w-full rounded-xl overflow-hidden border-2 shadow-md"
+        className="relative aspect-square w-full rounded-xl overflow-hidden border-[3px] shadow-[0_12px_28px_-10px_rgba(38,24,32,0.28)]"
         style={{ borderColor, backgroundColor: borderColor }}
         role="grid"
         aria-label="Tablero de ajedrez interactivo"
@@ -512,11 +725,6 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
                     />
                   )}
 
-                  {/* Demo trajectory trail squares (e.g. L-path for Knight) */}
-                  {demoOverlay?.trailSquares?.includes(sq) && (
-                    <span className="w-[34%] h-[34%] rounded-full bg-amber-500/45 border border-amber-700/40 pointer-events-none z-10 animate-pulse" />
-                  )}
-
                   {/* Coordinates */}
                   {showRankLabel && (
                     <span
@@ -535,8 +743,8 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
                     </span>
                   )}
 
-                  {/* Legal Move Marker (Empty square) */}
-                  {legalTarget && !legalTarget.isCapture && (
+                  {/* Legal Move Marker: dots only in matches/problems; lessons use continuous arrows */}
+                  {!showMoveArrowsOnSelect && legalTarget && !legalTarget.isCapture && (
                     <span className="w-[28%] h-[28%] rounded-full bg-[#1C1B18]/25 pointer-events-none z-10" />
                   )}
 
@@ -593,6 +801,8 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
           const startPos = squareToGridPercent(moveAnim.from, orientation);
           const endPos = squareToGridPercent(moveAnim.to, orientation);
           const isKnight = moveAnim.pieceType === 'n';
+          const elbowSq = isKnight ? getKnightElbowSquare(moveAnim.from, moveAnim.to) : null;
+          const elbowPos = elbowSq ? squareToGridPercent(elbowSq, orientation) : null;
           return (
             <>
               <motion.div
@@ -602,15 +812,24 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
                   top: startPos.top,
                   scale: 1,
                 }}
-                animate={{
-                  left: endPos.left,
-                  top: endPos.top,
-                  scale: isKnight ? [1, 1.22, 1.02] : [1, 1.08, 1],
-                }}
-                transition={{
-                  duration: 0.42,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
+                animate={
+                  elbowPos
+                    ? {
+                        left: [startPos.left, elbowPos.left, endPos.left],
+                        top: [startPos.top, elbowPos.top, endPos.top],
+                        scale: [1, 1.22, 1.02],
+                      }
+                    : {
+                        left: endPos.left,
+                        top: endPos.top,
+                        scale: [1, 1.08, 1],
+                      }
+                }
+                transition={
+                  elbowPos
+                    ? { duration: 0.44, times: [0, 0.62, 1], ease: 'easeInOut' }
+                    : { duration: 0.42, ease: [0.22, 1, 0.36, 1] }
+                }
                 className="absolute w-[12.5%] h-[12.5%] z-35 pointer-events-none flex items-center justify-center"
               >
                 <div
@@ -656,33 +875,79 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
           const startPos = squareToGridPercent(demoOverlay.from, orientation);
           const endPos = squareToGridPercent(demoOverlay.to, orientation);
           const isKnight = demoOverlay.pieceType === 'n';
+          const elbowSq = isKnight ? getKnightElbowSquare(demoOverlay.from, demoOverlay.to) : null;
+          const elbowPos = elbowSq ? squareToGridPercent(elbowSq, orientation) : null;
+          const isCastling =
+            demoOverlay.pieceType === 'k' &&
+            Math.abs(FILES.indexOf(demoOverlay.to[0]) - FILES.indexOf(demoOverlay.from[0])) === 2;
+          const castleRank = demoOverlay.from[1];
+          const castleRookFrom = isCastling
+            ? FILES.indexOf(demoOverlay.to[0]) > FILES.indexOf(demoOverlay.from[0])
+              ? `h${castleRank}`
+              : `a${castleRank}`
+            : null;
+          const castleRookTo = isCastling
+            ? FILES.indexOf(demoOverlay.to[0]) > FILES.indexOf(demoOverlay.from[0])
+              ? `f${castleRank}`
+              : `d${castleRank}`
+            : null;
+
           return (
-            <motion.div
-              key={demoOverlay.id}
-              initial={{
-                left: startPos.left,
-                top: startPos.top,
-                scale: 1,
-              }}
-              animate={{
-                left: endPos.left,
-                top: endPos.top,
-                scale: isKnight ? [1, 1.28, 1.04] : [1, 1.12, 1],
-              }}
-              transition={{
-                duration: 1.65,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="absolute w-[12.5%] h-[12.5%] z-35 pointer-events-none flex items-center justify-center"
-            >
-              <div className="w-[88%] h-[88%] drop-shadow-[0_6px_12px_rgba(0,0,0,0.35)]">
-                <ChessPieceSvg type={demoOverlay.pieceType} color={demoOverlay.pieceColor} />
-              </div>
-            </motion.div>
+            <>
+              <motion.div
+                key={demoOverlay.id}
+                initial={{
+                  left: startPos.left,
+                  top: startPos.top,
+                  scale: 1,
+                }}
+                animate={
+                  elbowPos
+                    ? {
+                        left: [startPos.left, elbowPos.left, endPos.left],
+                        top: [startPos.top, elbowPos.top, endPos.top],
+                        scale: [1, 1.26, 1.04],
+                      }
+                    : {
+                        left: endPos.left,
+                        top: endPos.top,
+                        scale: [1, 1.12, 1],
+                      }
+                }
+                transition={
+                  elbowPos
+                    ? { duration: 1.65, times: [0, 0.64, 1], ease: 'easeInOut' }
+                    : { duration: 1.65, ease: [0.22, 1, 0.36, 1] }
+                }
+                className="absolute w-[12.5%] h-[12.5%] z-35 pointer-events-none flex items-center justify-center"
+              >
+                <div className="w-[88%] h-[88%] drop-shadow-[0_6px_12px_rgba(0,0,0,0.35)]">
+                  <ChessPieceSvg type={demoOverlay.pieceType} color={demoOverlay.pieceColor} />
+                </div>
+              </motion.div>
+
+              {castleRookFrom && castleRookTo && (() => {
+                const rStart = squareToGridPercent(castleRookFrom, orientation);
+                const rEnd = squareToGridPercent(castleRookTo, orientation);
+                return (
+                  <motion.div
+                    key={`demo-rook-${demoOverlay.id}`}
+                    initial={{ left: rStart.left, top: rStart.top, scale: 1 }}
+                    animate={{ left: rEnd.left, top: rEnd.top, scale: [1, 1.15, 1] }}
+                    transition={{ duration: 1.65, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute w-[12.5%] h-[12.5%] z-35 pointer-events-none flex items-center justify-center"
+                  >
+                    <div className="w-[88%] h-[88%] drop-shadow-[0_6px_12px_rgba(0,0,0,0.35)]">
+                      <ChessPieceSvg type="r" color={demoOverlay.pieceColor} />
+                    </div>
+                  </motion.div>
+                );
+              })()}
+            </>
           );
         })()}
 
-        {/* SVG Teaching / Hint Arrows Overlay */}
+        {/* SVG Continuous Teaching / Movement / Hint Arrows Overlay */}
         {combinedArrows.length > 0 && (
           <svg
             viewBox="0 0 800 800"
@@ -693,41 +958,88 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
               {combinedArrows.map((arrow, idx) => (
                 <marker
                   key={`head-${idx}`}
-                  id={`arrowhead-${idx}`}
-                  markerWidth="5"
-                  markerHeight="5"
-                  refX="2.8"
-                  refY="2.5"
+                  id={`arrowhead-${boardUid}-${idx}`}
+                  markerWidth="4.6"
+                  markerHeight="4.6"
+                  refX="2.7"
+                  refY="2.3"
                   orient="auto"
                 >
-                  <polygon points="0 0, 5 2.5, 0 5" fill={arrow.color || '#1B5E3A'} />
+                  <polygon points="0 0, 4.6 2.3, 0 4.6" fill={arrow.color || '#1B5E3A'} />
                 </marker>
               ))}
             </defs>
             {combinedArrows.map((arrow, idx) => {
-              const start = squareToCoords(arrow.from, orientation);
-              const end = squareToCoords(arrow.to, orientation);
-              const dx = end.x - start.x;
-              const dy = end.y - start.y;
-              const len = Math.hypot(dx, dy) || 1;
-              const shorten = 22;
-              const x2 = end.x - (dx / len) * shorten;
-              const y2 = end.y - (dy / len) * shorten;
-              const x1 = start.x + (dx / len) * 14;
-              const y1 = start.y + (dy / len) * 14;
+              const pathD = buildArrowSvgPath(
+                arrow.from,
+                arrow.to,
+                orientation,
+                Boolean(arrow.isCastleRook)
+              );
+              const color = arrow.color || '#1B5E3A';
+              const strokeWidth = arrow.strokeWidth || 13;
+              const baseOpacity = arrow.opacity ?? 0.72;
+
+              if (arrow.animatedDemo) {
+                return (
+                  <g key={`arrow-demo-${demoOverlay?.id || 0}-${idx}`}>
+                    <path
+                      d={pathD}
+                      fill="none"
+                      stroke="#FFFFFF"
+                      strokeOpacity={0.45}
+                      strokeWidth={strokeWidth + 4}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d={pathD}
+                      fill="none"
+                      stroke={color}
+                      strokeOpacity={0.36}
+                      strokeWidth={strokeWidth}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      markerEnd={`url(#arrowhead-${boardUid}-${idx})`}
+                    />
+                    <motion.path
+                      d={pathD}
+                      fill="none"
+                      stroke={color}
+                      strokeOpacity={baseOpacity}
+                      strokeWidth={strokeWidth}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      initial={{ pathLength: 0 }}
+                      animate={{ pathLength: 1 }}
+                      transition={{ duration: 1.45, ease: [0.22, 1, 0.36, 1] }}
+                    />
+                  </g>
+                );
+              }
+
               return (
-                <line
-                  key={`arrow-${idx}`}
-                  x1={x1}
-                  y1={y1}
-                  x2={x2}
-                  y2={y2}
-                  stroke={arrow.color || '#1B5E3A'}
-                  strokeOpacity="0.72"
-                  strokeWidth="14"
-                  strokeLinecap="round"
-                  markerEnd={`url(#arrowhead-${idx})`}
-                />
+                <g key={`arrow-${idx}`}>
+                  <path
+                    d={pathD}
+                    fill="none"
+                    stroke="#FFFFFF"
+                    strokeOpacity={0.45}
+                    strokeWidth={strokeWidth + 3.5}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d={pathD}
+                    fill="none"
+                    stroke={color}
+                    strokeOpacity={baseOpacity}
+                    strokeWidth={strokeWidth}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    markerEnd={`url(#arrowhead-${boardUid}-${idx})`}
+                  />
+                </g>
               );
             })}
           </svg>

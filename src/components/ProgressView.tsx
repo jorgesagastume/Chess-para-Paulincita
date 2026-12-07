@@ -96,7 +96,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
     return [
       {
         id: 'duena-corazon',
-        title: 'Mi dueña de mi corazón',
+        title: 'La dueña de mi corazón',
         subtitle: 'Te amo, mi princhecha hermosa, desde tu primera entrada ya ganaste el premio mayor.',
         unlocked: true,
         requirementText: 'Desbloqueado para Paulina María',
@@ -330,72 +330,72 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
       {/* Real-Time Dual Profile Comparison: Paulina María & Coach Jorgito */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
         {/* Paulina María Profile Card */}
-        <div className="bg-white border border-rose-200/70 rounded-xl p-6 flex flex-col justify-between">
+        <div className="bg-gradient-to-br from-white via-[#FFF9FB] to-[#FDF2F7] border border-[#EDD6E0] shadow-[0_4px_20px_-8px_rgba(88,28,60,0.1)] rounded-2xl p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-4">
               <PaulinaAvatar size={72} mood="happy" />
               <div className="min-w-0">
-                <p className="text-xs font-medium text-[#BE185D]">
+                <p className="text-xs font-semibold text-[#C2185B]">
                   Mi Princesa de la Academia · Progreso en tiempo real
                 </p>
                 <h1 className="text-2xl font-bold text-[#261820] truncate">
                   {progress.playerName}
                 </h1>
-                <p className="text-xs text-[#785E6B] mt-0.5 font-mono tabular-nums">
+                <p className="text-xs text-[#705563] mt-0.5 font-mono tabular-nums">
                   ELO Estimado: {progress.playerElo} · {progress.xp} XP acumulados
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-5 border-t border-rose-100">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-5 border-t border-[#F3E2EA]">
               <div>
-                <p className="text-xs text-[#785E6B]">Lecciones</p>
+                <p className="text-xs text-[#705563]">Lecciones</p>
                 <p className="text-xl font-bold font-mono text-[#261820] tabular-nums mt-0.5">
                   {progress.completedLessons.length}/{LESSONS.length}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-[#785E6B]">Problemas</p>
-                <p className="text-xl font-bold font-mono text-[#BE185D] tabular-nums mt-0.5">
+                <p className="text-xs text-[#705563]">Desafíos</p>
+                <p className="text-xl font-bold font-mono text-[#3B5BDB] tabular-nums mt-0.5">
                   {progress.solvedProblems.length}/{CHESS_PROBLEMS.length}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-[#785E6B]">Precisión táctica</p>
-                <p className="text-xl font-bold font-mono text-[#261820] tabular-nums mt-0.5">
+                <p className="text-xs text-[#705563]">Precisión táctica</p>
+                <p className="text-xl font-bold font-mono text-[#0D9488] tabular-nums mt-0.5">
                   {tutorialAccuracy}%
                 </p>
               </div>
               <div>
-                <p className="text-xs text-[#785E6B]">Récord global</p>
-                <p className="text-xl font-bold font-mono text-[#261820] tabular-nums mt-0.5">
+                <p className="text-xs text-[#705563]">Récord global</p>
+                <p className="text-xl font-bold font-mono text-[#C2185B] tabular-nums mt-0.5">
                   {totalWins}G·{totalDraws}E·{totalLosses}P
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-4 gap-2 mt-5 pt-4 border-t border-rose-100 text-xs">
+          <div className="grid grid-cols-4 gap-2 mt-5 pt-4 border-t border-[#F3E2EA] text-xs">
             <div>
-              <span className="text-[#785E6B] block">Jugadas</span>
+              <span className="text-[#705563] block">Jugadas</span>
               <span className="font-mono font-semibold text-[#261820] tabular-nums">
                 {progress.totalMovesPlayed}
               </span>
             </div>
             <div>
-              <span className="text-[#785E6B] block">Capturas</span>
+              <span className="text-[#705563] block">Capturas</span>
               <span className="font-mono font-semibold text-[#261820] tabular-nums">
                 {progress.totalCaptures}
               </span>
             </div>
             <div>
-              <span className="text-[#785E6B] block">Jaques</span>
+              <span className="text-[#705563] block">Jaques</span>
               <span className="font-mono font-semibold text-[#261820] tabular-nums">
                 {progress.totalChecks}
               </span>
             </div>
             <div>
-              <span className="text-[#785E6B] block">Enroques</span>
+              <span className="text-[#705563] block">Enroques</span>
               <span className="font-mono font-semibold text-[#261820] tabular-nums">
                 {progress.totalCastles}
               </span>
@@ -404,22 +404,22 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
         </div>
 
         {/* Coach Jorgito Profile Card */}
-        <div className="bg-white border border-rose-200/70 rounded-xl p-6 flex flex-col justify-between">
+        <div className="bg-gradient-to-br from-white via-[#F9FAFF] to-[#EEF3FF] border border-[#DCE4F8] shadow-[0_4px_20px_-8px_rgba(38,56,120,0.08)] rounded-2xl p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-4">
               <CoachJorgitoAvatar size={72} mood="happy" />
               <div className="min-w-0">
-                <p className="text-xs font-medium text-[#785E6B]">
+                <p className="text-xs font-semibold text-[#3B5BDB]">
                   Entrenador y Admirador #1
                 </p>
                 <h2 className="text-2xl font-bold text-[#261820] truncate">Coach Jorgito</h2>
-                <p className="text-xs text-[#785E6B] mt-0.5 font-mono tabular-nums">
+                <p className="text-xs text-[#705563] mt-0.5 font-mono tabular-nums">
                   4 niveles activos · ELO 100 / 300 / 1000 / 2000
                 </p>
               </div>
             </div>
 
-            <div className="mt-5 space-y-2.5 pt-4 border-t border-rose-100">
+            <div className="mt-5 space-y-2.5 pt-4 border-t border-[#E4EAF8]">
               {(['easy', 'medium', 'hard', 'grandmaster'] as DifficultyLevel[]).map((level) => {
                 const cfg = DIFFICULTY_CONFIGS[level];
                 const st = progress.statsByDifficulty[level];
@@ -433,11 +433,11 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                   >
                     <div>
                       <span className="font-semibold text-[#261820]">{cfg.label}</span>
-                      <span className="text-[#785E6B] font-mono ml-2 tabular-nums">
+                      <span className="text-[#705563] font-mono ml-2 tabular-nums">
                         ELO {cfg.elo}
                       </span>
                     </div>
-                    <div className="font-mono text-[#5C4451] tabular-nums">
+                    <div className="font-mono text-[#59414E] tabular-nums">
                       {st.games} partidas · Paulina {st.wins}G / Coach {st.losses}G ({paulinaRate}%)
                     </div>
                   </div>
@@ -446,14 +446,14 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
             </div>
           </div>
 
-          <div className="mt-5 pt-4 border-t border-rose-100 flex items-center justify-between">
-            <span className="text-xs text-[#785E6B] tabular-nums">
+          <div className="mt-5 pt-4 border-t border-[#E4EAF8] flex items-center justify-between">
+            <span className="text-xs text-[#705563] tabular-nums">
               Total de duelos registrados: {totalGames}
             </span>
             <button
               type="button"
               onClick={onJumpToPlay}
-              className="text-xs font-semibold text-[#BE185D] hover:underline whitespace-nowrap shrink-0"
+              className="text-xs font-semibold text-[#C2185B] hover:underline whitespace-nowrap shrink-0"
             >
               Jugar nueva partida
             </button>
@@ -462,21 +462,21 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
       </section>
 
       {/* Romantic Achievements Section */}
-      <section className="bg-white border border-rose-200/70 rounded-xl p-6">
+      <section className="bg-white/95 border border-[#EDD6E0] shadow-[0_4px_20px_-8px_rgba(88,28,60,0.1)] rounded-2xl p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div className="flex items-center gap-2.5">
-            <Award className="w-5 h-5 text-[#BE185D]" />
+            <Award className="w-5 h-5 text-[#D97706]" />
             <div>
               <h3 className="text-lg font-bold text-[#261820]">
                 Logros Especiales de Paulina María
               </h3>
-              <p className="text-xs text-[#785E6B] mt-0.5 tabular-nums">
+              <p className="text-xs text-[#705563] mt-0.5 tabular-nums">
                 {unlockedCount} de {achievements.length} logros desbloqueados por la mejor novia del mundo
               </p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex p-1 bg-[#FAF1F4] rounded-lg border border-rose-200/60">
+            <div className="inline-flex p-1 bg-[#FAF0F4] rounded-xl border border-[#EDD6E0]">
               {(
                 [
                   { id: 'all', label: `Todos (${achievements.length})` },
@@ -488,17 +488,17 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setAchievementFilter(tab.id)}
-                  className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap ${
+                  className={`px-2.5 py-1 text-[11px] font-medium rounded-lg transition-colors whitespace-nowrap ${
                     achievementFilter === tab.id
                       ? 'bg-white text-[#261820] shadow-sm font-semibold'
-                      : 'text-[#785E6B] hover:text-[#261820]'
+                      : 'text-[#705563] hover:text-[#261820]'
                   }`}
                 >
                   {tab.label}
                 </button>
               ))}
             </div>
-            <span className="text-xs font-mono font-semibold text-[#BE185D] tabular-nums ml-1">
+            <span className="text-xs font-mono font-semibold text-[#C2185B] tabular-nums ml-1">
               {Math.round((unlockedCount / achievements.length) * 100)}%
             </span>
           </div>
@@ -508,32 +508,32 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
           {filteredAchievements.map((item) => (
             <div
               key={item.id}
-              className={`p-4 rounded-xl border flex flex-col justify-between transition-colors ${
+              className={`p-4 rounded-2xl border flex flex-col justify-between transition-colors ${
                 item.unlocked
-                  ? 'bg-[#FFF5F7] border-[#BE185D]/35'
-                  : 'bg-[#FAF8F7] border-stone-200/80 opacity-80'
+                  ? 'bg-gradient-to-br from-[#FFF4F8] to-[#FFFBF0] border-[#EAB6CB]'
+                  : 'bg-[#FAF8F9] border-[#EBE3E7] opacity-80'
               }`}
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
                   {item.unlocked ? (
-                    <Heart className="w-4 h-4 text-[#BE185D] fill-[#BE185D]" />
+                    <Heart className="w-4 h-4 text-[#C2185B] fill-[#C2185B]" />
                   ) : (
                     <Lock className="w-4 h-4 text-stone-400" />
                   )}
                   <span
-                    className={`text-[11px] font-medium ${
-                      item.unlocked ? 'text-[#9D174D]' : 'text-stone-500'
+                    className={`text-[11px] font-semibold ${
+                      item.unlocked ? 'text-[#A21652]' : 'text-stone-500'
                     }`}
                   >
                     {item.unlocked ? 'Desbloqueado' : 'Por lograr'}
                   </span>
                 </div>
                 <h4 className="text-sm font-bold text-[#261820]">{item.title}</h4>
-                <p className="text-xs text-[#5C4451] mt-1 leading-relaxed">{item.subtitle}</p>
+                <p className="text-xs text-[#59414E] mt-1 leading-relaxed">{item.subtitle}</p>
               </div>
 
-              <p className="text-[11px] font-mono text-[#785E6B] mt-3 pt-2.5 border-t border-rose-200/50 tabular-nums">
+              <p className="text-[11px] font-mono text-[#705563] mt-3 pt-2.5 border-t border-black/5 tabular-nums">
                 {item.requirementText}
               </p>
             </div>
@@ -542,46 +542,74 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
       </section>
 
       {/* Curriculum Stage Mastery */}
-      <section className="bg-white border border-rose-200/70 rounded-xl p-6">
+      <section className="bg-white/95 border border-[#EDD6E0] shadow-[0_4px_20px_-8px_rgba(88,28,60,0.1)] rounded-2xl p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div>
-            <h3 className="text-lg font-bold text-[#261820]">Avance por Etapas de Aprendizaje</h3>
-            <p className="text-xs text-[#785E6B] mt-0.5 tabular-nums">
-              Progreso global del plan de estudios: {lessonsPercent}% completado
+            <h3 className="text-lg font-bold text-[#261820]">Avance por Etapas del Recorrido</h3>
+            <p className="text-xs text-[#705563] mt-0.5 tabular-nums">
+              Paso 1: Las Piezas · Paso 2: Entrenamiento ({lessonsPercent}% completado) · Paso 3: 100 Desafíos
             </p>
           </div>
           <button
             type="button"
             onClick={onJumpToTutorials}
-            className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#BE185D] text-white hover:bg-[#9D174D] transition-colors whitespace-nowrap shrink-0"
+            className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#C2185B] text-white hover:bg-[#9D174D] transition-colors whitespace-nowrap shrink-0"
           >
-            Ir a lecciones
+            Ir al recorrido
           </button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
           {[
-            { title: 'Etapa 1 · Piezas', items: pieceLessons },
-            { title: 'Etapa 2 · Reglas', items: rulesLessons },
-            { title: 'Etapa 3 · Apertura', items: openingLessons },
-            { title: 'Etapa 4 · Medio Juego', items: midLessons },
+            {
+              title: 'Paso 1 · Las Piezas',
+              items: pieceLessons,
+              bg: 'bg-[#FDF2F7]',
+              border: 'border-[#F3C6D9]',
+              bar: 'bg-[#C2185B]',
+              iconColor: 'text-[#C2185B]',
+            },
+            {
+              title: 'Paso 2 · Entrenamiento: Reglas',
+              items: rulesLessons,
+              bg: 'bg-[#EEF3FF]',
+              border: 'border-[#C5D5FF]',
+              bar: 'bg-[#3B5BDB]',
+              iconColor: 'text-[#3B5BDB]',
+            },
+            {
+              title: 'Paso 2 · Entrenamiento: Apertura',
+              items: openingLessons,
+              bg: 'bg-[#ECFAF7]',
+              border: 'border-[#B2E8DF]',
+              bar: 'bg-[#0D9488]',
+              iconColor: 'text-[#0D9488]',
+            },
+            {
+              title: 'Paso 2 · Entrenamiento: Táctica',
+              items: midLessons,
+              bg: 'bg-[#FFF8EB]',
+              border: 'border-[#F7DBA4]',
+              bar: 'bg-[#D97706]',
+              iconColor: 'text-[#D97706]',
+            },
           ].map((stage) => {
             const done = countDone(stage.items);
             const pct = Math.round((done / stage.items.length) * 100);
             return (
               <div
                 key={stage.title}
-                className="p-4 rounded-xl bg-[#FFF9FA] border border-rose-200/60"
+                className={`p-4 rounded-2xl ${stage.bg} border ${stage.border}`}
               >
                 <div className="flex items-center justify-between text-xs mb-2">
-                  <span className="font-semibold text-[#261820]">{stage.title}</span>
-                  <span className="font-mono text-[#5C4451] tabular-nums">
+                  <span className="font-bold text-[#261820]">{stage.title}</span>
+                  <span className="font-mono text-[#59414E] tabular-nums">
                     {done}/{stage.items.length} ({pct}%)
                   </span>
                 </div>
-                <div className="w-full h-2 bg-rose-100 rounded-full overflow-hidden mb-3">
+                <div className="w-full h-2 bg-white/80 rounded-full overflow-hidden mb-3">
                   <div
-                    className="h-full bg-[#BE185D] transition-all duration-300"
+                    className={`h-full transition-all duration-300 ${stage.bar}`}
                     style={{ width: `${pct}%` }}
                   />
                 </div>
@@ -597,9 +625,9 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                           {l.order}. {l.title}
                         </span>
                         {isDone ? (
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#BE185D] shrink-0" />
+                          <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 ${stage.iconColor}`} />
                         ) : (
-                          <span className="text-[11px] font-mono text-[#9E8591] tabular-nums shrink-0">
+                          <span className="text-[11px] font-mono text-[#8E7382] tabular-nums shrink-0">
                             {(progress.completedSteps[l.id] || []).length}/{l.steps.length}
                           </span>
                         )}
@@ -613,13 +641,13 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
         </div>
 
         {/* 100-Problem Post-Lessons Journey Progress */}
-        <div className="mt-6 pt-5 border-t border-rose-100">
+        <div className="mt-6 pt-5 border-t border-[#F3E2EA]">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
             <div>
               <h4 className="text-sm font-bold text-[#261820]">
-                Recorrido de 100 Problemas Concretos
+                Paso 3 · Los 100 Desafíos
               </h4>
-              <p className="text-xs text-[#785E6B] tabular-nums">
+              <p className="text-xs text-[#705563] tabular-nums">
                 {progress.solvedProblems.length} de {CHESS_PROBLEMS.length} resueltos · Pistas usadas:{' '}
                 {progress.usedProblemHints.length}/{CHESS_PROBLEMS.length}
               </p>
@@ -627,20 +655,20 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
             <button
               type="button"
               onClick={onJumpToProblems}
-              className="text-xs font-semibold text-[#BE185D] hover:underline whitespace-nowrap shrink-0"
+              className="text-xs font-semibold text-[#7E22CE] hover:underline whitespace-nowrap shrink-0"
             >
-              Ir a 100 Problemas
+              Ir a 100 Desafíos
             </button>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {(
               [
-                { id: 'hanging', label: 'Caza en Equipo' },
-                { id: 'defense', label: 'Proteger al Rey' },
-                { id: 'setup', label: 'Crear Jugadas' },
-                { id: 'mate1', label: 'Redes de Mate' },
-                { id: 'combo2', label: 'Combos en 2' },
-                { id: 'endgame', label: 'Finales' },
+                { id: 'hanging', label: 'Caza en Equipo', bg: 'bg-[#FDF2F7]', border: 'border-[#F3C6D9]', bar: 'bg-[#C2185B]' },
+                { id: 'defense', label: 'Proteger al Rey', bg: 'bg-[#EEF3FF]', border: 'border-[#C5D5FF]', bar: 'bg-[#3B5BDB]' },
+                { id: 'setup', label: 'Crear Jugadas', bg: 'bg-[#ECFAF7]', border: 'border-[#B2E8DF]', bar: 'bg-[#0D9488]' },
+                { id: 'mate1', label: 'Redes de Mate', bg: 'bg-[#FFF8EB]', border: 'border-[#F7DBA4]', bar: 'bg-[#D97706]' },
+                { id: 'combo2', label: 'Combos en 2', bg: 'bg-[#F8F2FF]', border: 'border-[#DEC5FB]', bar: 'bg-[#9333EA]' },
+                { id: 'endgame', label: 'Finales', bg: 'bg-[#EFFDF3]', border: 'border-[#B6EBC5]', bar: 'bg-[#16A34A]' },
               ] as const
             ).map((block) => {
               const blockItems = CHESS_PROBLEMS.filter((p) => p.category === block.id);
@@ -651,17 +679,17 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
               return (
                 <div
                   key={block.id}
-                  className="p-3 rounded-lg bg-[#FFF9FA] border border-rose-200/60"
+                  className={`p-3 rounded-xl ${block.bg} border ${block.border}`}
                 >
                   <div className="flex items-center justify-between text-[11px] mb-1.5">
                     <span className="font-semibold text-[#261820]">{block.label}</span>
-                    <span className="font-mono text-[#5C4451] tabular-nums">
+                    <span className="font-mono text-[#59414E] tabular-nums">
                       {solved}/{blockItems.length}
                     </span>
                   </div>
-                  <div className="w-full h-1.5 bg-rose-100 rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-white/85 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-[#BE185D] transition-all duration-300"
+                      className={`h-full transition-all duration-300 ${block.bar}`}
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -673,11 +701,11 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
       </section>
 
       {/* Match History Table */}
-      <section className="bg-white border border-rose-200/70 rounded-xl p-6">
+      <section className="bg-white/95 border border-[#EDD6E0] shadow-[0_4px_20px_-8px_rgba(88,28,60,0.1)] rounded-2xl p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h3 className="text-lg font-bold text-[#261820]">Historial de Partidas</h3>
-            <p className="text-xs text-[#785E6B] mt-0.5">
+            <p className="text-xs text-[#705563] mt-0.5">
               Registro automático de resultados y variación de ELO entre Paulina María y Coach Jorgito
             </p>
           </div>
@@ -686,7 +714,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#785E6B] hover:text-red-700 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#705563] hover:text-red-700 transition-colors whitespace-nowrap shrink-0"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reiniciar estadísticas
@@ -716,14 +744,14 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
         </div>
 
         {progress.matchHistory.length === 0 ? (
-          <div className="text-center py-8 border border-dashed border-rose-200 rounded-lg">
-            <p className="text-sm text-[#5C4451]">
+          <div className="text-center py-8 border border-dashed border-[#E7CBD7] rounded-xl">
+            <p className="text-sm text-[#59414E]">
               Todavía no se han jugado partidas completas contra Coach Jorgito.
             </p>
             <button
               type="button"
               onClick={onJumpToPlay}
-              className="mt-3 px-4 py-2 text-xs font-semibold rounded-lg bg-[#BE185D] text-white hover:bg-[#9D174D] transition-colors"
+              className="mt-3 px-4 py-2 text-xs font-semibold rounded-lg bg-[#C2185B] text-white hover:bg-[#9D174D] transition-colors"
             >
               Jugar primera partida
             </button>
@@ -732,7 +760,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-rose-200 text-[#785E6B]">
+                <tr className="border-b border-[#EDD6E0] text-[#705563]">
                   <th className="py-2.5 pr-4 font-medium">Nivel del Coach</th>
                   <th className="py-2.5 pr-4 font-medium">Color de Paulina</th>
                   <th className="py-2.5 pr-4 font-medium">Resultado</th>
@@ -741,7 +769,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                   <th className="py-2.5 font-medium text-right">Cambio ELO</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-rose-100">
+              <tbody className="divide-y divide-[#F6EAF0]">
                 {progress.matchHistory.map((m) => {
                   const delta = m.playerEloAfter - m.playerEloBefore;
                   return (
@@ -757,18 +785,18 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                       </td>
                       <td className="py-2.5 pr-4 font-semibold">
                         {m.result === 'win' ? (
-                          <span className="text-[#BE185D]">Victoria</span>
+                          <span className="text-[#C2185B]">Victoria</span>
                         ) : m.result === 'draw' ? (
                           <span className="text-amber-700">Tablas</span>
                         ) : (
-                          <span className="text-[#785E6B]">Derrota</span>
+                          <span className="text-[#705563]">Derrota</span>
                         )}
                       </td>
-                      <td className="py-2.5 pr-4 text-[#5C4451]">{m.termination}</td>
+                      <td className="py-2.5 pr-4 text-[#59414E]">{m.termination}</td>
                       <td className="py-2.5 pr-4 font-mono tabular-nums">{m.movesCount}</td>
                       <td
                         className={`py-2.5 font-mono font-semibold text-right tabular-nums ${
-                          delta >= 0 ? 'text-[#BE185D]' : 'text-red-700'
+                          delta >= 0 ? 'text-[#C2185B]' : 'text-red-700'
                         }`}
                       >
                         {m.playerEloAfter} ({delta >= 0 ? `+${delta}` : delta})
